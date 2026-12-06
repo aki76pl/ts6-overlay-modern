@@ -188,6 +188,30 @@ public sealed class Config
     public bool DiscordShowServer { get; set; } = false;
     /// <summary>Nazwa obrazka (Rich Presence Assets) albo adres https; pusty = bez obrazka.</summary>
     public string DiscordLargeImage { get; set; } = "";
+    /// <summary>Przycisk w statusie (np. „Dołącz na TS” z linkiem tmspk.gg); pusty adres = bez przycisku.</summary>
+    public string DiscordButtonLabel { get; set; } = "Dołącz na TS";
+    public string DiscordButtonUrl { get; set; } = "";
+    /// <summary>Drugi przycisk w statusie: link do pobrania TS6 Overlay.</summary>
+    public bool DiscordButtonDownload { get; set; } = false;
+    /// <summary>Mały obrazek przy statusie: mówisz / wyciszony mikrofon.</summary>
+    public bool DiscordShowMicState { get; set; } = true;
+
+    // --- Discord: kanał głosowy i wiadomości (RPC, ta sama aplikacja co status) ---
+    public bool DiscordVoiceEnabled { get; set; } = false;
+    public bool DiscordVoiceJoinNotices { get; set; } = true;
+    public bool DiscordMessagesEnabled { get; set; } = false;
+    /// <summary>Client Secret aplikacji Discord (zaszyfrowany DPAPI, prefiks „dpapi:”).</summary>
+    public string DiscordClientSecret { get; set; } = "";
+    public string DiscordAccessToken { get; set; } = "";
+    public string DiscordRefreshToken { get; set; } = "";
+    public DateTime DiscordTokenExpires { get; set; } = DateTime.MinValue;
+
+    // --- Discord: webhook na kanał tekstowy ---
+    public bool DiscordWebhookEnabled { get; set; } = false;
+    public string DiscordWebhookUrl { get; set; } = "";
+    public bool DiscordWebhookJoins { get; set; } = true;
+    public bool DiscordWebhookFriends { get; set; } = true;
+    public bool DiscordWebhookSummary { get; set; } = true;
 
     // --- podświetlenie RGB (OpenRGB) ---
     public bool RgbEnabled { get; set; } = false;

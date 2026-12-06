@@ -19,6 +19,8 @@ public partial class App : Application
     public Speech Voice { get; private set; } = null!;
     public LongTermStats LongTerm { get; } = new();
     public DiscordPresence Discord { get; private set; } = null!;
+    public DiscordVoice DiscordVc { get; private set; } = null!;
+    public DiscordWebhook Webhook { get; private set; } = null!;
     public PhoneServer Phone { get; private set; } = null!;
     public Rgb Lights { get; private set; } = null!;
     public WotStats Wot { get; private set; } = null!;
@@ -38,6 +40,9 @@ public partial class App : Application
     SettingsWindow? _settings;
     StatsWindow? _statsWin;
     OverlayState _state = OverlayState.Disconnected;
+    /// <summary>To, co rysuje nakładka: serwery TS + kanał głosowy Discorda.</summary>
+    OverlayState _shown = OverlayState.Disconnected;
+    bool _tsSession;
     bool _tsRunning, _userHidden, _gameActive, _micTest, _peekForce;
     DateTime _lastMuteBeep = DateTime.MinValue, _lastMuteFlash = DateTime.MinValue;
     Theme? _previewTheme;
@@ -137,6 +142,10 @@ public partial class App : Application
         Flags.Loaded += Refresh;
         Voice = new Speech(Cfg);
         Discord = new DiscordPresence(Cfg);
+        DiscordVc = new DiscordVoice(Cfg);
+        DiscordVc.Changed += () => Dispatcher.BeginInvoke(Refresh);
+        DiscordVc.Notice += n => Dispatcher.BeginInvoke(() => OnNotice(n));
+        Webhook = new DiscordWebhook(Cfg);
         Lights = new Rgb(Cfg);
         Wot = new WotStats(Cfg);
         Wot.Updated += Refresh;
@@ -282,9 +291,12 @@ public partial class App : Application
     void Refresh()
     {
         _state = Ts.Snapshot();
-        _win.View.Render(_state);
-        Obs.Update(_state, _win.View.Theme, Cfg, ActiveProfile);
+        _shown = DiscordVc?.View() is { } dc ? new OverlayState(new List<ServerView>(_state.Servers) { dc }) : _state;
+        _win.View.Render(_shown);
+        Obs.Update(_shown, _win.View.Theme, Cfg, ActiveProfile);
         Discord.Update(_state);
+        bool session = _state.Servers.Count > 0;
+        if (session != _tsSession) { _tsSession = session; Webhook?.OnSession(session, Stats, _state.Members); }
         if (Phone.Running) _phoneJson = PhoneJson();
         UpdateMic();
     }
@@ -314,7 +326,7 @@ public partial class App : Application
         var (_, tree) = Ts.ServerTree();
         return System.Text.Json.JsonSerializer.Serialize(new
         {
-            servers = _state.Servers.Select(v => new
+            servers = _shown.Servers.Select(v => new
             {
                 server = v.Server, channel = v.Channel,
                 members = v.Members.Select(m => Member(m, v.MyId)),
@@ -348,10 +360,11 @@ public partial class App : Application
         if (NotificationSoundRouter.For(Cfg, n) is { } sound) Sounds.Play(sound.Kind, sound.Path);
         _win.View.AddNotice(n);
         Obs.AddNotice(n);
-        Obs.Update(_state, _win.View.Theme, Cfg, ActiveProfile);
+        Obs.Update(_shown, _win.View.Theme, Cfg, ActiveProfile);
         Stats.OnNotice(n);
         if (n.Kind is NoticeKind.Message or NoticeKind.Poke && Links.Find(n.Text) is { Count: > 0 } found) LastLink = found[^1];
         if (Cfg.KeepChatArchive) ChatArchive.Append(n, _state.Active?.Server ?? "");
+        Webhook.OnNotice(n, _state.Active?.Channel ?? "");
         if (Phone.Running) _phoneJson = PhoneJson();
 
         var flash = Cfg.RgbColorFor(n.Kind.ToString());
@@ -506,7 +519,7 @@ public partial class App : Application
         _win.Top = p?.Top ?? Cfg.Top;
         _win.ApplyScale(p?.Scale ?? Cfg.Scale, p?.Opacity ?? Cfg.Opacity);
         _win.View.ApplyTheme(_previewTheme ?? EffectiveTheme());
-        Obs.Update(_state, _win.View.Theme, Cfg, ActiveProfile);
+        Obs.Update(_shown, _win.View.Theme, Cfg, ActiveProfile);
     }
 
     Theme EffectiveTheme() => Theme.ByName(ActiveProfile is { Theme: { Length: > 0 } t } ? t : Cfg.Theme);
@@ -560,6 +573,7 @@ public partial class App : Application
         if (Cfg.PhoneEnabled && (!Phone.Running || Phone.Port != Cfg.PhonePort || Phone.Key != Cfg.PhoneKey)) Phone.Start(Cfg.PhonePort, Cfg.PhoneKey);
         else if (!Cfg.PhoneEnabled && Phone.Running) Phone.Stop();
         Stats.LongTerm = Cfg.KeepLongTermStats ? LongTerm : null;
+        DiscordVc.Apply();
         if (!Cfg.GameOnly) _gameActive = false;
         WatchTick();
         UpdateVisibility();
@@ -571,7 +585,7 @@ public partial class App : Application
         ApplyProfile(profile);
         _win.View.EditorDemo = true;
         _win.EditMode = true;
-        _win.View.Render(_state);
+        _win.View.Render(_shown);
         UpdateVisibility();
     }
 
@@ -580,7 +594,7 @@ public partial class App : Application
         if (!_win.EditMode && !_win.View.EditorDemo) return;
         _win.View.EditorDemo = false;
         _win.EditMode = false;
-        _win.View.Render(_state);
+        _win.View.Render(_shown);
         WatchTick();
         UpdateVisibility();
     }
@@ -600,7 +614,7 @@ public partial class App : Application
     {
         _previewTheme = t;
         _win.View.ApplyTheme(t ?? EffectiveTheme());
-        Obs.Update(_state, _win.View.Theme, Cfg, ActiveProfile);
+        Obs.Update(_shown, _win.View.Theme, Cfg, ActiveProfile);
     }
 
     /// <summary>Przenosi nakładkę w zapisane miejsce (ustawienia główne albo aktywny profil).</summary>
@@ -852,6 +866,7 @@ public partial class App : Application
         Binds?.Dispose();
         Voice?.Dispose();
         Discord?.Dispose();
+        DiscordVc?.Dispose();
         Phone?.Dispose();
         LongTerm.Save();
         if (_hotkeySrc != null) { UnregisterHotKey(_hotkeySrc.Handle, HOTKEY_ID); _hotkeySrc.Dispose(); }
@@ -895,8 +910,15 @@ public partial class App : Application
             new() { Id = 11, Nickname = "Zosia", Talking = true },
             new() { Id = 12, Nickname = "Bartek" },
         }, 0, false, false, new(), false);
+        var discord = new ServerView(DiscordVoice.ConnectionId, "Discord · Klan AKI", "Ogólny", new()
+        {
+            new() { Id = 21, Uid = DiscordVoice.UidPrefix + "1", Nickname = "Kuba", Talking = true },
+            new() { Id = 22, Uid = DiscordVoice.UidPrefix + "2", Nickname = "Natalia", InputMuted = true },
+        }, 0, false, false, new(), false);
         var shots = new (string name, Action<OverlayView> setup)[]
         {
+            ("discord-voice", v => { v.Render(new OverlayState(new List<ServerView> { demo.Servers[0], discord })); v.ClearNotices();
+                               v.AddNotice(new("💬 Discord · Kuba: " + T("idziemy na B?"), NoticeKind.Message), true); }),
             ("multi", v => { v.Render(new OverlayState(new List<ServerView> { demo.Servers[0], second })); v.ClearNotices();
                              v.AddNotice(new(T("★ {0} jest online ({1})", "Ola", "Lobby"), NoticeKind.Friend), true); }),
             ("peek-server", v => { v.Render(demo); v.ShowPeekServer("yen.com.pl", new()

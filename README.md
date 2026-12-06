@@ -50,7 +50,10 @@ Jeśli przeglądarka (np. Edge lub Chrome) oznaczy plik jako „rzadko pobierany
 | **Archiwum czatu** | wiadomości i szturchnięcia zapisywane z datą, z wyszukiwarką |
 | **Panel na telefonie** | strona w sieci domowej (kod QR): lista osób, ostatnie wiadomości, przyciski bindów, „zatrzymaj wszystko” |
 | **Podświetlenie RGB** | błysk klawiatury lub myszy kolorem przy szturchnięciu, wejściu znajomego i innych zdarzeniach (przez OpenRGB; po błysku podświetlenie wraca do Twoich ustawień) |
-| **Status w Discordzie** | „Na TeamSpeaku: Pluton 6 · 3 osób na kanale” z licznikiem czasu w Twoim profilu Discord |
+| **Status w Discordzie** | „Na TeamSpeaku: Pluton 6 · 3 osób na kanale” z licznikiem czasu, ikoną mikrofonu i przyciskiem „Dołącz na TS” w Twoim profilu Discord |
+| **Kanał głosowy Discorda** | osoby z Twojego kanału głosowego na Discordzie jako osobna sekcja nakładki: kto mówi, kto ma wyciszony mikrofon, kto wchodzi i wychodzi |
+| **Wiadomości z Discorda** | prywatne wiadomości i wzmianki z Discorda w nakładce, z dźwiękiem i lektorem jak wiadomości z TS |
+| **Webhook Discorda** | wejścia na kanał, znajomi online i podsumowanie wieczoru wysyłane na wybrany kanał tekstowy Twojego serwera Discord |
 | **Lektor** | czyta powiadomienia na głos (wejścia, wiadomości, szturchnięcia, znajomi); słychać go także w grach z wyłącznym pełnym ekranem |
 | **Klawisze podglądu** | przytrzymaj klawisz: pełna lista osób na serwerze albo ostatnie 10 wiadomości; po puszczeniu wszystko wraca |
 | **Profile gier** | osobna pozycja, rozmiar, przezroczystość i motyw dla każdej gry; program przełącza je sam |
@@ -94,11 +97,17 @@ Domyślnie dźwięki bindów słyszysz tylko Ty. Żeby słyszeli je inni na Team
 
 ### Panel na telefonie
 
-W **Ustawieniach → Telefon i Discord** zaznacz „Włącz panel na telefonie” i zeskanuj kod QR aparatem telefonu (telefon musi być w tej samej sieci Wi-Fi). Windows zapyta o dostęp do sieci: zaznacz „Sieci prywatne” i kliknij „Zezwól”. Adres zawiera tajny klucz, więc nikt inny w sieci nie odpali Twoich dźwięków. W razie potrzeby wygenerujesz nowy klucz przyciskiem.
+W **Ustawieniach → Integracje** zaznacz „Włącz panel na telefonie” i zeskanuj kod QR aparatem telefonu (telefon musi być w tej samej sieci Wi-Fi). Windows zapyta o dostęp do sieci: zaznacz „Sieci prywatne” i kliknij „Zezwól”. Adres zawiera tajny klucz, więc nikt inny w sieci nie odpali Twoich dźwięków. W razie potrzeby wygenerujesz nowy klucz przyciskiem.
 
-### Status w Discordzie
+### Discord
 
-Discord wymaga identyfikatora aplikacji (Application ID). Utwórz go raz na [discord.com/developers/applications](https://discord.com/developers/applications): **New Application**, nazwa np. „TeamSpeak”, potem skopiuj **Application ID** do ustawień. Status działa, gdy na komputerze jest uruchomiona aplikacja Discord.
+Wszystkie opcje są w **Ustawieniach → Discord** i domyślnie wyłączone. Status, kanał głosowy i wiadomości działają, gdy na komputerze jest uruchomiona aplikacja Discord.
+
+**Status.** Discord wymaga identyfikatora aplikacji (Application ID). Utwórz go raz na [discord.com/developers/applications](https://discord.com/developers/applications): **New Application**, nazwa np. „TeamSpeak”, potem skopiuj **Application ID** do ustawień. Możesz dodać przycisk „Dołącz na TS” z zaproszeniem `https://tmspk.gg/…` (Discord nie przyjmuje linków `ts3server://`). Przycisków nie widzisz we własnym profilu, widzą je inni.
+
+**Kanał głosowy i wiadomości.** W tej samej aplikacji w portalu otwórz **OAuth2**, kliknij **Reset Secret** i skopiuj **Client Secret** do ustawień. W **OAuth2 → Redirects** dodaj `http://localhost` i zapisz. Potem kliknij **Połącz z Discordem** i zatwierdź dostęp w oknie Discorda. Discord udostępnia te dane tylko właścicielowi aplikacji i osobom dodanym w **App Testers**, więc każdy znajomy zakłada własną aplikację albo dodajesz go jako testera. Sekret i dostęp są zapisane zaszyfrowane (DPAPI), tylko dla Twojego konta Windows, i nie trafiają do kopii ustawień. Wiadomości to te same, o których Discord powiadamia na pulpicie; gdy okno Discorda jest aktywne, Discord ich nie wysyła.
+
+**Webhook.** Na Discordzie: **Ustawienia serwera → Integracje → Webhooki → Nowy webhook**, wybierz kanał i skopiuj adres do ustawień. Program wysyła tylko wejścia i wyjścia z Twojego kanału na TS, znajomych online i podsumowanie sesji (kto był, kto najwięcej mówił), nigdy treści wiadomości. Wzmianki (@everyone, @nick) są wyłączone. Kto zna adres webhooka, może pisać na ten kanał, więc go nie udostępniaj.
 
 ### Podświetlenie RGB
 

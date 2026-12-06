@@ -15,7 +15,7 @@ namespace TS6Overlay;
 /// <summary>Okno ustawień: wszystkie opcje z podglądem nakładki na żywo. Zmiany zapisują się od razu.</summary>
 public sealed partial class SettingsWindow : Window
 {
-    public const int TabLook = 0, TabEditor = 1, TabBehavior = 2, TabNotify = 3, TabBinds = 4, TabPeople = 5, TabObs = 6, TabPhone = 7, TabWot = 8, TabUpdates = 9;
+    public const int TabLook = 0, TabEditor = 1, TabBehavior = 2, TabNotify = 3, TabBinds = 4, TabPeople = 5, TabObs = 6, TabPhone = 7, TabDiscord = 8, TabWot = 9, TabUpdates = 10;
 
     readonly App _app;
     readonly Config _cfg;
@@ -55,6 +55,7 @@ public sealed partial class SettingsWindow : Window
         _tabs.Items.Add(Tab("Osoby", PeopleTab()));
         _tabs.Items.Add(Tab("OBS", ObsTab()));
         _tabs.Items.Add(Tab("Integracje", PhoneTab()));
+        _tabs.Items.Add(Tab("Discord", DiscordTab()));
         _tabs.Items.Add(Tab("World of Tanks", WotTab()));
         _tabs.Items.Add(Tab("Aktualizacje i kopia", UpdatesTab()));
         _tabs.SelectionChanged += (_, e) =>
@@ -1152,7 +1153,7 @@ public sealed partial class SettingsWindow : Window
     }
 
     // =====================================================================
-    // Telefon i Discord
+    // Telefon, RGB
     // =====================================================================
 
     StackPanel _phoneInfo = null!;
@@ -1179,31 +1180,6 @@ public sealed partial class SettingsWindow : Window
         p.Children.Add(Hint("Przy pierwszym włączeniu Windows zapyta o dostęp do sieci — zaznacz „Sieci prywatne” i kliknij „Zezwól”. " +
                             "Adres zawiera tajny klucz: bez niego nikt w sieci nie odpali Twoich dźwięków. Jeśli ktoś go poznał, kliknij „Nowy klucz”."));
         RebuildPhone();
-
-        p.Children.Add(Header("Status w Discordzie"));
-        p.Children.Add(Hint("Twój profil Discord pokaże np. „Na TeamSpeaku: Pluton 6 · 3 osób na kanale” z licznikiem czasu. Wymaga uruchomionej aplikacji Discord na tym komputerze."));
-        p.Children.Add(Check("Pokazuj status w Discordzie", () => _cfg.DiscordEnabled, v => _cfg.DiscordEnabled = v));
-        var appId = Input(220);
-        appId.Text = _cfg.DiscordAppId;
-        p.Children.Add(Row(Label("Application ID", 120), appId, Btn("Zastosuj", () =>
-        {
-            var id = appId.Text.Trim();
-            if (id != "" && !id.All(char.IsDigit)) { Info(T("Application ID to sam ciąg cyfr, np. 1234567890123456789.")); return; }
-            _cfg.DiscordAppId = id;
-            Changed();
-        }), Btn("Otwórz portal Discord", () => Process.Start(new ProcessStartInfo("https://discord.com/developers/applications") { UseShellExecute = true }))));
-        p.Children.Add(Hint("Jak zdobyć Application ID (jednorazowo, ok. 1 minuty):\n" +
-                            "1. Otwórz portal Discord i zaloguj się.\n" +
-                            "2. Kliknij „New Application” i nadaj nazwę, np. „TeamSpeak” — Discord pokaże ją jako „Gra w TeamSpeak”.\n" +
-                            "3. Skopiuj „Application ID” z zakładki „General Information”, wklej powyżej i kliknij „Zastosuj”."));
-        p.Children.Add(Check("Pokazuj nazwę kanału", () => _cfg.DiscordShowChannel, v => _cfg.DiscordShowChannel = v));
-        p.Children.Add(Check("Pokazuj nazwę serwera", () => _cfg.DiscordShowServer, v => _cfg.DiscordShowServer = v));
-        var img = Input(220);
-        img.Text = _cfg.DiscordLargeImage;
-        p.Children.Add(Row(Label("Obrazek (opcjonalnie)", 160), img, Btn("Zastosuj", () => { _cfg.DiscordLargeImage = img.Text.Trim(); Changed(); })));
-        p.Children.Add(Hint("Nazwa obrazka dodanego w portalu (Rich Presence → Art Assets) albo adres https do obrazka."));
-        _discordStatus = Hint("");
-        p.Children.Add(_discordStatus);
 
         p.Children.Add(Header("Podświetlenie klawiatury i myszy (RGB)"));
         p.Children.Add(Hint("Błysk kolorem przy wybranych zdarzeniach — działa przez darmowy program OpenRGB, który obsługuje sprzęt wielu marek naraz. " +
@@ -1590,6 +1566,7 @@ public sealed partial class SettingsWindow : Window
         if (_wotStatus != null) _wotStatus.Text = _app.Wot.Status;
         if (_phoneStatus != null)
             _phoneStatus.Text = !_cfg.PhoneEnabled ? "" : _app.Phone.Running ? T("Panel działa.") : T("Nie udało się uruchomić: {0} Spróbuj innego portu.", _app.Phone.Error ?? "");
+        DiscordTimerTick();
         if (_discordStatus != null)
             _discordStatus.Text = !_cfg.DiscordEnabled ? T("Wyłączone.") : _cfg.DiscordAppId == "" ? T("Podaj Application ID.") : _app.Discord.Status;
         if (_micLevel != null)

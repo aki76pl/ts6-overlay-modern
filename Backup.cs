@@ -20,6 +20,8 @@ public static class Backup
         var json = File.ReadAllText(Path.Combine(Config.Dir, "config.json"));
         var copy = JsonSerializer.Deserialize<Config>(json)!;
         copy.ApiKey = "";
+        // Sekrety Discorda są zaszyfrowane dla tego konta Windows — na innym komputerze i tak nie zadziałają.
+        copy.DiscordClientSecret = copy.DiscordAccessToken = copy.DiscordRefreshToken = "";
         RewritePaths(copy, p => p.StartsWith(Config.Dir, StringComparison.OrdinalIgnoreCase) ? Marker + p[Config.Dir.Length..] : p);
 
         if (File.Exists(path)) File.Delete(path);
@@ -57,6 +59,10 @@ public static class Backup
 
         RewritePaths(imported, p => p.StartsWith(Marker) ? Config.Dir + p[Marker.Length..] : p);
         imported.ApiKey = current.ApiKey;
+        imported.DiscordClientSecret = current.DiscordClientSecret;
+        imported.DiscordAccessToken = current.DiscordAccessToken;
+        imported.DiscordRefreshToken = current.DiscordRefreshToken;
+        imported.DiscordTokenExpires = current.DiscordTokenExpires;
         imported.InstallPromptShown = true;
         imported.Save();
     }

@@ -54,9 +54,38 @@ public sealed class DiscordPresence : IDisposable
             ["timestamps"] = new JsonObject { ["start"] = new DateTimeOffset(_since).ToUnixTimeSeconds() },
             ["instance"] = false,
         };
-        if (_cfg.DiscordLargeImage.Trim() != "")
-            activity["assets"] = new JsonObject { ["large_image"] = _cfg.DiscordLargeImage.Trim(), ["large_text"] = "TS6 Overlay" };
+        var assets = new JsonObject
+        {
+            ["large_image"] = _cfg.DiscordLargeImage.Trim() != "" ? _cfg.DiscordLargeImage.Trim() : DefaultImage,
+            ["large_text"] = "TS6 Overlay",
+        };
+        if (_cfg.DiscordShowMicState && a.Members.FirstOrDefault(m => m.Id == a.MyId) is { } me)
+        {
+            // Tylko wyciszenie — stan „mówi” zmienia się szybciej, niż Discord pozwala aktualizować status.
+            bool muted = me.InputMuted || a.MyInputMuted;
+            bool deaf = me.OutputMuted || a.MyOutputMuted;
+            assets["small_image"] = deaf ? Twemoji("1f507") : muted ? Twemoji("1f910") : Twemoji("1f399");
+            assets["small_text"] = deaf ? T("Głośniki wyciszone") : muted ? T("Mikrofon wyciszony") : T("Mikrofon włączony");
+        }
+        activity["assets"] = assets;
+
+        var buttons = new JsonArray();
+        var url = _cfg.DiscordButtonUrl.Trim();
+        if (Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp) && url.Length <= 512)
+            buttons.Add(new JsonObject { ["label"] = Label(_cfg.DiscordButtonLabel, T("Dołącz na TS")), ["url"] = url });
+        if (_cfg.DiscordButtonDownload)
+            buttons.Add(new JsonObject { ["label"] = Label(T("Pobierz TS6 Overlay"), ""), ["url"] = "https://github.com/" + Updater.Repo + "/releases/latest" });
+        if (buttons.Count > 0) activity["buttons"] = buttons;
         _pending = activity.ToJsonString();
+    }
+
+    const string DefaultImage = "https://raw.githubusercontent.com/aki76pl/ts6-overlay-modern/main/app.png";
+    static string Twemoji(string code) => $"https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/{code}.png";
+    /// <summary>Etykieta przycisku: Discord przyjmuje 1–32 znaki.</summary>
+    static string Label(string s, string fallback)
+    {
+        s = s.Trim() == "" ? fallback : s.Trim();
+        return s.Length > 32 ? s[..32] : s;
     }
 
     static string Trim(string s) => s.Length > 120 ? s[..120] : s.Length < 2 ? s + "  " : s;

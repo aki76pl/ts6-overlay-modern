@@ -1,9 +1,10 @@
-## TS6 Overlay Modern 3.7.5
+## TS6 Overlay Modern 3.8.0
 
-- Naprawiono błąd instalacji „Access to the path TS6OverlayModern.exe is denied”. Instalacja korzysta z osobnego pomocnika i czeka na zamknięcie procesu przed podmianą EXE.
-- Naprawiono kolejność zamykania aplikacji: nieudane przygotowanie instalacji pozostawia działający program i blokadę pojedynczej instancji. Usuwa to przyczynę powstawania niewidocznych procesów po błędzie instalacji.
-- Dodano bezpieczną obsługę istniejącego pliku tylko do odczytu, pierwszej instalacji i przywracania poprzedniej wersji po błędzie.
-- Skrót, autostart i wpis odinstalowania są rejestrowane dopiero przez poprawnie uruchomioną, nowo zainstalowaną kopię.
-- Nowsze kopie mogą zapisać ustawienia i zamknąć się na żądanie instalatora. Dla starszej kopii, która nadal blokuje plik, instalator podaje konkretną instrukcję zamknięcia procesu.
+Nowa zakładka **Ustawienia → Discord**. Wszystkie opcje są domyślnie wyłączone.
 
-Jeśli poprzednia instalacja się nie powiodła, zakończ pozostawione procesy TS6OverlayModern w Menedżerze zadań, uruchom TS6OverlayModern-3.7.5.exe i wybierz Ustawienia → Aktualizacje i kopia → Zainstaluj na tym komputerze. Ustawienia i profile pozostają zachowane.
+- **Kanał głosowy Discorda w nakładce.** Osoby z Twojego kanału głosowego na Discordzie pojawiają się jako osobna sekcja pod TeamSpeakiem: kto mówi, kto ma wyciszony mikrofon lub głośniki. Wejścia i wyjścia z kanału dają powiadomienie i dźwięk. Działa też bez TeamSpeaka. Wymaga własnej aplikacji w portalu Discord (Application ID i Client Secret) i jednorazowego zatwierdzenia dostępu w Discordzie.
+- **Wiadomości z Discorda.** Prywatne wiadomości i wzmianki, o których Discord powiadamia na pulpicie, pokazują się w nakładce z dźwiękiem i lektorem.
+- **Webhook na kanał Discorda.** Wejścia na Twój kanał na TS, znajomi online i podsumowanie sesji (kto był, kto najwięcej mówił) trafiają na wybrany kanał tekstowy Twojego serwera Discord. Wzmianki są wyłączone, treść wiadomości z TS nigdy nie jest wysyłana.
+- **Lepszy status w Discordzie.** Ikona TS6 Overlay jako domyślny obrazek, mała ikona stanu mikrofonu (włączony / wyciszony) oraz przyciski: „Dołącz na TS” z Twoim zaproszeniem `https://tmspk.gg/…` i opcjonalnie „Pobierz TS6 Overlay”.
+- Client Secret i dostęp do konta Discord są zapisane zaszyfrowane dla Twojego konta Windows i nie trafiają do kopii ustawień.
+- Ustawienia statusu w Discordzie przeniesiono z zakładki „Integracje” do nowej zakładki „Discord”.

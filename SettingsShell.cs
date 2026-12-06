@@ -31,8 +31,8 @@ public sealed partial class SettingsWindow
 
         var nav = new StackPanel();
         var buttons = new List<Button>();
-        string[] icons = ["\uE790", "\uE771", "\uE713", "\uE7F4", "\uE765", "\uE716", "\uE714", "\uE774", "\uE7FC", "\uE895"];
-        var groups = new Dictionary<int, string> { [0] = "PERSONALIZACJA", [2] = "STEROWANIE", [6] = "POŁĄCZENIA", [9] = "SYSTEM" };
+        string[] icons = ["\uE790", "\uE771", "\uE713", "\uE7F4", "\uE765", "\uE716", "\uE714", "\uE774", "\uE8BD", "\uE7FC", "\uE895"];
+        var groups = new Dictionary<int, string> { [0] = "PERSONALIZACJA", [2] = "STEROWANIE", [6] = "POŁĄCZENIA", [10] = "SYSTEM" };
         for (int i = 0; i < _tabs.Items.Count; i++)
         {
             if (groups.TryGetValue(i, out var group))

@@ -140,7 +140,7 @@ public sealed class OverlayView : StackPanel
             // W trybie „tylko mówiący” serwer bez mówiących nie zajmuje miejsca.
             if (rows.Count == 0 && !_cfg.ShowChannelList && multi) continue;
             if (_content.Children.Count > 0 && multi) _content.Children.Add(new Border { Height = 6 });
-            if (multi && !Minimal) _content.Children.Add(Header("🖧 " + (srv.Server != "" ? srv.Server : T("serwer")), small: true, dim: true));
+            if ((multi || srv.ConnectionId < 0) && !Minimal) _content.Children.Add(Header((srv.ConnectionId < 0 ? "🎧 " : "🖧 ") + (srv.Server != "" ? srv.Server : T("serwer")), small: true, dim: true));
             if (!Minimal && (_hint == null || multi)) _content.Children.Add(Header(("🔊 " + srv.Channel).TrimEnd()));
             var recorders = srv.Members.Where(m => m.Recording && m.Id != srv.MyId).Select(m => m.Nickname).ToList();
             if (recorders.Count > 0 && _cfg.RecordingWarning) _content.Children.Add(RecordingBadge(recorders));
